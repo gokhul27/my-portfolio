@@ -1,0 +1,79 @@
+<header class="sticky top-0 z-50 border-b border-white/10 bg-[#0b0f19]/80 backdrop-blur">
+  <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
+    <a routerLink="/" class="text-lg font-semibold tracking-tight text-white" (click)="closeMenu()">
+      Gokhul<span class="text-indigo-400">.dev</span>
+    </a>
+
+    <nav class="hidden items-center gap-8 md:flex">
+      @for (link of navLinks; track link.path) {
+        <a
+          [routerLink]="link.path"
+          routerLinkActive="text-indigo-400"
+          [routerLinkActiveOptions]="{ exact: link.path === '/' }"
+          class="text-sm font-medium text-gray-300 transition-colors hover:text-white"
+        >
+          {{ link.label }}
+        </a>
+      }
+      @if (auth.isAuthenticated()) {
+        <a
+          routerLink="/admin/dashboard"
+          routerLinkActive="text-indigo-400"
+          class="text-sm font-medium text-gray-300 transition-colors hover:text-white"
+        >
+          Dashboard
+        </a>
+        <button
+          type="button"
+          (click)="logout()"
+          class="rounded-full bg-white/10 px-4 py-1.5 text-sm font-medium text-white transition-colors hover:bg-white/20"
+        >
+          Log out
+        </button>
+      }
+    </nav>
+
+    <button
+      type="button"
+      class="text-gray-200 md:hidden"
+      (click)="toggleMenu()"
+      aria-label="Toggle navigation menu"
+    >
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+      </svg>
+    </button>
+  </div>
+
+  @if (isMenuOpen()) {
+    <nav class="flex flex-col gap-1 border-t border-white/10 px-6 py-4 md:hidden">
+      @for (link of navLinks; track link.path) {
+        <a
+          [routerLink]="link.path"
+          routerLinkActive="text-indigo-400"
+          [routerLinkActiveOptions]="{ exact: link.path === '/' }"
+          class="py-2 text-sm font-medium text-gray-300 hover:text-white"
+          (click)="closeMenu()"
+        >
+          {{ link.label }}
+        </a>
+      }
+      @if (auth.isAuthenticated()) {
+        <a
+          routerLink="/admin/dashboard"
+          class="py-2 text-sm font-medium text-gray-300 hover:text-white"
+          (click)="closeMenu()"
+        >
+          Dashboard
+        </a>
+        <button
+          type="button"
+          (click)="logout(); closeMenu()"
+          class="py-2 text-left text-sm font-medium text-gray-300 hover:text-white"
+        >
+          Log out
+        </button>
+      }
+    </nav>
+  }
+</header>

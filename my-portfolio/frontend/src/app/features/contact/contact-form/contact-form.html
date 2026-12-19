@@ -1,0 +1,76 @@
+<section class="mx-auto max-w-2xl px-6 py-20">
+  <h1 class="text-3xl font-bold text-white sm:text-4xl">Get In Touch</h1>
+  <p class="mt-4 text-gray-400">Have a project in mind or just want to say hi? Send me a message.</p>
+
+  @if (submitSucceeded()) {
+    <div class="mt-10 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-6 text-emerald-300">
+      Thanks for reaching out! I'll get back to you soon.
+    </div>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="submit()" class="mt-10 space-y-5">
+      <div>
+        <label for="name" class="mb-1.5 block text-sm font-medium text-gray-300">Name</label>
+        <input
+          id="name"
+          type="text"
+          formControlName="name"
+          class="w-full rounded-lg border border-white/10 bg-white/5 px-4 py-2.5 text-white outline-none focus:border-indigo-400"
+        />
+        @if (form.controls.name.invalid && form.controls.name.touched) {
+          <p class="mt-1 text-xs text-red-400">Please enter your name.</p>
+        }
+      </div>
+
+      <div>
+        <label for="email" class="mb-1.5 block text-sm font-medium text-gray-300">Email</label>
+        <input
+          id="email"
+          type="email"
+          formControlName="email"
+          class="w-full rounded-lg border border-white/10 bg-white/5 px-4 py-2.5 text-white outline-none focus:border-indigo-400"
+        />
+        @if (form.controls.email.invalid && form.controls.email.touched) {
+          <p class="mt-1 text-xs text-red-400">Please enter a valid email address.</p>
+        }
+      </div>
+
+      <div>
+        <label for="subject" class="mb-1.5 block text-sm font-medium text-gray-300">Subject</label>
+        <input
+          id="subject"
+          type="text"
+          formControlName="subject"
+          class="w-full rounded-lg border border-white/10 bg-white/5 px-4 py-2.5 text-white outline-none focus:border-indigo-400"
+        />
+        @if (form.controls.subject.invalid && form.controls.subject.touched) {
+          <p class="mt-1 text-xs text-red-400">Please enter a subject.</p>
+        }
+      </div>
+
+      <div>
+        <label for="message" class="mb-1.5 block text-sm font-medium text-gray-300">Message</label>
+        <textarea
+          id="message"
+          rows="5"
+          formControlName="message"
+          class="w-full resize-none rounded-lg border border-white/10 bg-white/5 px-4 py-2.5 text-white outline-none focus:border-indigo-400"
+        ></textarea>
+        @if (form.controls.message.invalid && form.controls.message.touched) {
+          <p class="mt-1 text-xs text-red-400">Please enter a message.</p>
+        }
+      </div>
+
+      @if (errorMessage()) {
+        <p class="text-sm text-red-400">{{ errorMessage() }}</p>
+      }
+
+      <button
+        type="submit"
+        [disabled]="isSubmitting()"
+        class="w-full rounded-full bg-indigo-500 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-indigo-400 disabled:cursor-not-allowed disabled:opacity-60"
+      >
+        {{ isSubmitting() ? 'Sending...' : 'Send Message' }}
+      </button>
+    </form>
+  }
+</section>

@@ -1,0 +1,210 @@
+<section class="mx-auto max-w-6xl px-6 py-16">
+  <h1 class="text-3xl font-bold text-white">Admin Dashboard</h1>
+
+  <nav class="mt-8 flex gap-2 border-b border-white/10">
+    @for (tab of tabs; track tab) {
+      <button
+        type="button"
+        (click)="setTab(tab)"
+        class="rounded-t-lg px-4 py-2 text-sm font-medium capitalize transition-colors"
+        [class.text-white]="activeTab() === tab"
+        [class.border-b-2]="activeTab() === tab"
+        [class.border-indigo-400]="activeTab() === tab"
+        [class.text-gray-400]="activeTab() !== tab"
+      >
+        {{ tab }}
+      </button>
+    }
+  </nav>
+
+  @if (activeTab() === 'projects') {
+    <div class="mt-8 grid gap-8 lg:grid-cols-[1fr_1.2fr]">
+      <form [formGroup]="projectForm" (ngSubmit)="submitProject()" class="space-y-4 rounded-2xl border border-white/10 bg-white/5 p-6">
+        <h2 class="text-lg font-semibold text-white">
+          {{ editingProjectId() ? 'Edit Project' : 'New Project' }}
+        </h2>
+
+        <input formControlName="title" placeholder="Title" class="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-white outline-none focus:border-indigo-400" />
+        <input formControlName="slug" placeholder="Slug (e.g. my-project)" class="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-white outline-none focus:border-indigo-400" />
+        <input formControlName="shortDescription" placeholder="Short description" class="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-white outline-none focus:border-indigo-400" />
+        <textarea formControlName="description" rows="3" placeholder="Full description" class="w-full resize-none rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-white outline-none focus:border-indigo-400"></textarea>
+        <input formControlName="imageUrl" placeholder="Image URL" class="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-white outline-none focus:border-indigo-400" />
+        <input formControlName="repositoryUrl" placeholder="Repository URL" class="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-white outline-none focus:border-indigo-400" />
+        <input formControlName="liveUrl" placeholder="Live URL" class="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-white outline-none focus:border-indigo-400" />
+        <input formControlName="technologiesText" placeholder="Technologies (comma separated)" class="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-white outline-none focus:border-indigo-400" />
+
+        <div class="flex items-center gap-4">
+          <label class="flex items-center gap-2 text-sm text-gray-300">
+            <input type="number" formControlName="displayOrder" class="w-20 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-white outline-none focus:border-indigo-400" />
+            Order
+          </label>
+          <label class="flex items-center gap-2 text-sm text-gray-300">
+            <input type="checkbox" formControlName="isFeatured" />
+            Featured
+          </label>
+        </div>
+
+        <div class="flex gap-3">
+          <button type="submit" class="rounded-full bg-indigo-500 px-5 py-2 text-sm font-semibold text-white hover:bg-indigo-400">
+            {{ editingProjectId() ? 'Save Changes' : 'Create Project' }}
+          </button>
+          @if (editingProjectId()) {
+            <button type="button" (click)="resetProjectForm()" class="rounded-full border border-white/20 px-5 py-2 text-sm font-semibold text-white hover:bg-white/10">
+              Cancel
+            </button>
+          }
+        </div>
+      </form>
+
+      <div class="space-y-3">
+        @for (project of projects(); track project.id) {
+          <div class="flex items-center justify-between rounded-xl border border-white/10 bg-white/5 px-4 py-3">
+            <div>
+              <p class="font-medium text-white">{{ project.title }}</p>
+              <p class="text-xs text-gray-500">{{ project.slug }}</p>
+            </div>
+            <div class="flex gap-3 text-sm">
+              <button type="button" (click)="editProject(project)" class="text-indigo-400 hover:text-indigo-300">Edit</button>
+              <button type="button" (click)="deleteProject(project)" class="text-red-400 hover:text-red-300">Delete</button>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  }
+
+  @if (activeTab() === 'skills') {
+    <div class="mt-8 grid gap-8 lg:grid-cols-[1fr_1.2fr]">
+      <form [formGroup]="skillForm" (ngSubmit)="submitSkill()" class="space-y-4 rounded-2xl border border-white/10 bg-white/5 p-6">
+        <h2 class="text-lg font-semibold text-white">
+          {{ editingSkillId() ? 'Edit Skill' : 'New Skill' }}
+        </h2>
+
+        <input formControlName="name" placeholder="Name" class="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-white outline-none focus:border-indigo-400" />
+
+        <select formControlName="category" class="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-white outline-none focus:border-indigo-400">
+          @for (category of skillCategories; track category.value) {
+            <option [ngValue]="category.value">{{ category.label }}</option>
+          }
+        </select>
+
+        <input formControlName="iconUrl" placeholder="Icon URL" class="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-white outline-none focus:border-indigo-400" />
+
+        <div class="flex items-center gap-4">
+          <label class="flex items-center gap-2 text-sm text-gray-300">
+            Proficiency
+            <input type="number" min="1" max="5" formControlName="proficiencyLevel" class="w-16 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-white outline-none focus:border-indigo-400" />
+          </label>
+          <label class="flex items-center gap-2 text-sm text-gray-300">
+            Order
+            <input type="number" formControlName="displayOrder" class="w-20 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-white outline-none focus:border-indigo-400" />
+          </label>
+        </div>
+
+        <div class="flex gap-3">
+          <button type="submit" class="rounded-full bg-indigo-500 px-5 py-2 text-sm font-semibold text-white hover:bg-indigo-400">
+            {{ editingSkillId() ? 'Save Changes' : 'Create Skill' }}
+          </button>
+          @if (editingSkillId()) {
+            <button type="button" (click)="resetSkillForm()" class="rounded-full border border-white/20 px-5 py-2 text-sm font-semibold text-white hover:bg-white/10">
+              Cancel
+            </button>
+          }
+        </div>
+      </form>
+
+      <div class="space-y-3">
+        @for (skill of skills(); track skill.id) {
+          <div class="flex items-center justify-between rounded-xl border border-white/10 bg-white/5 px-4 py-3">
+            <div>
+              <p class="font-medium text-white">{{ skill.name }}</p>
+              <p class="text-xs text-gray-500">Proficiency {{ skill.proficiencyLevel }}/5</p>
+            </div>
+            <div class="flex gap-3 text-sm">
+              <button type="button" (click)="editSkill(skill)" class="text-indigo-400 hover:text-indigo-300">Edit</button>
+              <button type="button" (click)="deleteSkill(skill)" class="text-red-400 hover:text-red-300">Delete</button>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  }
+
+  @if (activeTab() === 'experience') {
+    <div class="mt-8 grid gap-8 lg:grid-cols-[1fr_1.2fr]">
+      <form [formGroup]="experienceForm" (ngSubmit)="submitExperience()" class="space-y-4 rounded-2xl border border-white/10 bg-white/5 p-6">
+        <h2 class="text-lg font-semibold text-white">
+          {{ editingExperienceId() ? 'Edit Experience' : 'New Experience' }}
+        </h2>
+
+        <input formControlName="companyName" placeholder="Company name" class="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-white outline-none focus:border-indigo-400" />
+        <input formControlName="role" placeholder="Role" class="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-white outline-none focus:border-indigo-400" />
+        <input formControlName="location" placeholder="Location" class="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-white outline-none focus:border-indigo-400" />
+
+        <div class="flex gap-4">
+          <label class="flex-1 text-sm text-gray-300">
+            Start date
+            <input type="date" formControlName="startDate" class="mt-1 w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-white outline-none focus:border-indigo-400" />
+          </label>
+          <label class="flex-1 text-sm text-gray-300">
+            End date (blank = current)
+            <input type="date" formControlName="endDate" class="mt-1 w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-white outline-none focus:border-indigo-400" />
+          </label>
+        </div>
+
+        <textarea formControlName="description" rows="3" placeholder="Description" class="w-full resize-none rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-white outline-none focus:border-indigo-400"></textarea>
+
+        <label class="flex items-center gap-2 text-sm text-gray-300">
+          Order
+          <input type="number" formControlName="displayOrder" class="w-20 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-white outline-none focus:border-indigo-400" />
+        </label>
+
+        <div class="flex gap-3">
+          <button type="submit" class="rounded-full bg-indigo-500 px-5 py-2 text-sm font-semibold text-white hover:bg-indigo-400">
+            {{ editingExperienceId() ? 'Save Changes' : 'Create Experience' }}
+          </button>
+          @if (editingExperienceId()) {
+            <button type="button" (click)="resetExperienceForm()" class="rounded-full border border-white/20 px-5 py-2 text-sm font-semibold text-white hover:bg-white/10">
+              Cancel
+            </button>
+          }
+        </div>
+      </form>
+
+      <div class="space-y-3">
+        @for (experience of experiences(); track experience.id) {
+          <div class="flex items-center justify-between rounded-xl border border-white/10 bg-white/5 px-4 py-3">
+            <div>
+              <p class="font-medium text-white">{{ experience.role }} &middot; {{ experience.companyName }}</p>
+              <p class="text-xs text-gray-500">{{ experience.isCurrent ? 'Current' : 'Past' }}</p>
+            </div>
+            <div class="flex gap-3 text-sm">
+              <button type="button" (click)="editExperience(experience)" class="text-indigo-400 hover:text-indigo-300">Edit</button>
+              <button type="button" (click)="deleteExperience(experience)" class="text-red-400 hover:text-red-300">Delete</button>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  }
+
+  @if (activeTab() === 'messages') {
+    <div class="mt-8 space-y-3">
+      @if (messages().length === 0) {
+        <p class="text-gray-400">No messages yet.</p>
+      }
+      @for (message of messages(); track message.id) {
+        <div class="rounded-xl border border-white/10 bg-white/5 p-4">
+          <div class="flex items-center justify-between">
+            <p class="font-medium text-white">{{ message.subject }}</p>
+            @if (!message.isRead) {
+              <span class="rounded-full bg-indigo-500/20 px-2.5 py-1 text-xs text-indigo-300">New</span>
+            }
+          </div>
+          <p class="mt-1 text-sm text-gray-400">{{ message.name }} &lt;{{ message.email }}&gt;</p>
+          <p class="mt-3 text-sm text-gray-300">{{ message.message }}</p>
+        </div>
+      }
+    </div>
+  }
+</section>
